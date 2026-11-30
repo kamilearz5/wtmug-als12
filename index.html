@@ -2,151 +2,466 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>NFC Yoklama</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: #f1f5f9; color: #1e293b; padding-bottom: 70px; }
-  header { background: #1e3a8a; color: white; padding: 14px 16px; font-size: 18px; font-weight: 600; position: sticky; top: 0; z-index: 10; }
-  main { padding: 16px; max-width: 900px; margin: 0 auto; }
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #e2e8f0; }
-  nav button { flex: 1; padding: 12px 4px; border: none; background: none; font-size: 12px; color: #64748b; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  nav button.active { color: #1e3a8a; font-weight: 600; }
-  nav button svg { width: 22px; height: 22px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .card h2 { font-size: 16px; margin-bottom: 12px; color: #1e3a8a; }
-  label { display: block; font-size: 13px; margin-bottom: 4px; color: #475569; }
-  select, input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; background: white; }
-  button.btn { background: #1e3a8a; color: white; border: none; padding: 11px 16px; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; width: 100%; margin-bottom: 8px; }
-  button.btn:active { background: #172554; }
-  button.btn.secondary { background: #e2e8f0; color: #1e293b; }
-  button.btn.danger { background: #dc2626; }
-  button.btn.scan { background: #059669; }
-  button.btn:disabled { opacity: .5; cursor: not-allowed; }
-  .list-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #f1f5f9; gap: 8px; }
-  .list-item:last-child { border-bottom: none; }
-  .list-item .name { flex: 1; font-size: 14px; }
-  .list-item .sub { font-size: 12px; color: #64748b; }
-  .icon-btn { background: none; border: none; padding: 6px; cursor: pointer; color: #dc2626; font-size: 16px; }
-  .attended { background: #dcfce7; }
-  .status { padding: 8px; border-radius: 8px; font-size: 14px; text-align: center; margin-bottom: 10px; }
-  .status.waiting { background: #fef3c7; color: #92400e; }
-  .status.success { background: #dcfce7; color: #166534; }
-  .status.error { background: #fee2e2; color: #991b1b; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-  .modal { background: white; border-radius: 12px; padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
-  .modal h3 { margin-bottom: 12px; color: #1e3a8a; }
-  .hidden { display: none !important; }
-  .empty { text-align: center; color: #94a3b8; padding: 20px; font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 6px 3px; border: 1px solid #e2e8f0; text-align: center; }
-  th { background: #1e3a8a; color: white; font-weight: 500; }
-  td.name-col { text-align: left; font-weight: 500; min-width: 90px; }
-  tr:nth-child(even) td { background: #f8fafc; }
-  td .tick { color: #16a34a; font-weight: bold; }
-  .table-wrap { overflow-x: auto; }
-  #camWrap { position: relative; }
-  #cam { width: 100%; border-radius: 8px; background: #000; }
-  .ocr-status { font-size: 13px; color: #475569; margin: 8px 0; }
-  .total { font-weight: bold; color: #1e3a8a; }
+:root {
+  --bg: #0f172a;
+  --bg-2: #1e293b;
+  --card: #1e293b;
+  --card-2: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-2: #2563eb;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --border: #334155;
+  --radius: 16px;
+  --shadow: 0 4px 20px rgba(0,0,0,.3);
+}
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-2: #e2e8f0;
+  --card: #ffffff;
+  --card-2: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 20px rgba(0,0,0,.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior: none; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  transition: background .3s, color .3s;
+}
+
+/* ===== HEADER ===== */
+header {
+  position: sticky; top: 0; z-index: 50;
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: white;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+header .logo {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(255,255,255,.2);
+  display: grid; place-items: center; font-size: 20px;
+  backdrop-filter: blur(10px);
+}
+header h1 { font-size: 17px; font-weight: 600; flex: 1; letter-spacing: .3px; }
+header h1 small { display: block; font-size: 11px; font-weight: 400; opacity: .8; margin-top: 1px; }
+header .theme-btn {
+  width: 40px; height: 40px; border-radius: 10px; border: none;
+  background: rgba(255,255,255,.15); color: white; font-size: 18px;
+  cursor: pointer; transition: background .2s;
+}
+header .theme-btn:active { background: rgba(255,255,255,.3); }
+
+/* ===== MAIN ===== */
+main { padding: 16px; max-width: 900px; margin: 0 auto; }
+section { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.hidden { display: none !important; }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: var(--card);
+  display: flex;
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4px 20px rgba(0,0,0,.15);
+}
+nav button {
+  flex: 1; padding: 10px 4px 12px; border: none; background: none;
+  font-size: 11px; color: var(--muted); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: color .2s; position: relative;
+}
+nav button .nav-icon { font-size: 22px; transition: transform .2s; }
+nav button.active { color: var(--primary); font-weight: 600; }
+nav button.active .nav-icon { transform: translateY(-2px) scale(1.1); }
+nav button.active::before {
+  content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 3px;
+  background: var(--primary); border-radius: 0 0 3px 3px;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 18px; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.card h2 {
+  font-size: 15px; font-weight: 600; margin-bottom: 14px;
+  color: var(--text); display: flex; align-items: center; gap: 8px;
+}
+.card h2 .badge {
+  background: var(--primary); color: white; font-size: 11px;
+  padding: 2px 8px; border-radius: 20px; font-weight: 600;
+}
+
+/* ===== FORM ===== */
+label { display: block; font-size: 12px; margin-bottom: 6px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+select, input {
+  width: 100%; padding: 13px 14px;
+  border: 1.5px solid var(--border); border-radius: 12px;
+  font-size: 15px; margin-bottom: 12px;
+  background: var(--card-2); color: var(--text);
+  transition: border-color .2s, box-shadow .2s;
+  font-family: inherit;
+}
+select:focus, input:focus {
+  outline: none; border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+}
+input[readonly] { background: var(--bg-2); color: var(--muted); cursor: not-allowed; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  width: 100%; padding: 14px 16px; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  background: var(--primary); color: white;
+  margin-bottom: 10px;
+  transition: transform .1s, background .2s, box-shadow .2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: inherit;
+}
+.btn:active { transform: scale(.97); }
+.btn:hover { background: var(--primary-2); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn.secondary { background: var(--card-2); color: var(--text); border: 1.5px solid var(--border); }
+.btn.secondary:hover { background: var(--bg-2); }
+.btn.success { background: var(--success); }
+.btn.success:hover { background: #059669; }
+.btn.danger { background: var(--danger); }
+.btn.danger:hover { background: #dc2626; }
+.btn.scan { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 16px rgba(16,185,129,.4); }
+.btn.scan:hover { box-shadow: 0 6px 24px rgba(16,185,129,.5); }
+.btn:last-child { margin-bottom: 0; }
+
+/* ===== STATUS ===== */
+.status {
+  padding: 14px; border-radius: 12px; font-size: 14px; text-align: center;
+  margin: 12px 0; font-weight: 500; transition: all .3s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.status.waiting { background: rgba(245,158,11,.15); color: var(--warning); }
+.status.success { background: rgba(16,185,129,.15); color: var(--success); }
+.status.error { background: rgba(239,68,68,.15); color: var(--danger); }
+.status .pulse {
+  width: 10px; height: 10px; border-radius: 50%; background: currentColor;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .4; transform: scale(1.3);} }
+
+/* ===== NFC ANIMATION ===== */
+.nfc-scanner {
+  position: relative; width: 140px; height: 140px; margin: 16px auto;
+  display: none;
+}
+.nfc-scanner.active { display: block; }
+.nfc-scanner .ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid var(--success);
+  animation: nfcPulse 2s ease-out infinite;
+  opacity: 0;
+}
+.nfc-scanner .ring:nth-child(2) { animation-delay: .5s; }
+.nfc-scanner .ring:nth-child(3) { animation-delay: 1s; }
+@keyframes nfcPulse {
+  0% { transform: scale(.3); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.nfc-scanner .center {
+  position: absolute; inset: 30%; border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #059669);
+  display: grid; place-items: center; font-size: 36px;
+  box-shadow: 0 0 30px rgba(16,185,129,.6);
+}
+
+/* ===== LIST ===== */
+.list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; border-radius: 12px;
+  margin-bottom: 8px; transition: all .2s;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+}
+.list-item:last-child { margin-bottom: 0; }
+.list-item.attended {
+  background: rgba(16,185,129,.1);
+  border-color: rgba(16,185,129,.3);
+}
+.list-item .avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  display: grid; place-items: center; color: white;
+  font-weight: 700; font-size: 15px; flex-shrink: 0;
+}
+.list-item.attended .avatar { background: linear-gradient(135deg, #10b981, #059669); }
+.list-item .info { flex: 1; min-width: 0; }
+.list-item .info .name { font-size: 14px; font-weight: 600; color: var(--text); }
+.list-item .info .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.list-item .tick { font-size: 22px; color: var(--success); }
+
+/* ===== EMPTY ===== */
+.empty {
+  text-align: center; color: var(--muted); padding: 40px 20px;
+  font-size: 14px;
+}
+.empty .emoji { font-size: 48px; margin-bottom: 8px; opacity: .5; }
+
+/* ===== SETTINGS INPUT ROW ===== */
+.input-row { display: flex; gap: 8px; margin-top: 10px; }
+.input-row input { margin: 0; flex: 1; }
+.input-row .btn { width: auto; margin: 0; padding: 13px 20px; white-space: nowrap; }
+
+/* ===== MODAL ===== */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: modalFadeIn .2s ease;
+}
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: var(--card);
+  width: 100%; max-width: 500px;
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  max-height: 92vh; overflow-y: auto;
+  animation: modalSlideUp .3s cubic-bezier(.4,0,.2,1);
+}
+@keyframes modalSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal .handle {
+  width: 40px; height: 4px; border-radius: 2px;
+  background: var(--border); margin: 0 auto 16px;
+}
+.modal h3 { font-size: 18px; margin-bottom: 6px; color: var(--text); }
+.modal .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+th { background: var(--bg-2); color: var(--text); font-weight: 600; position: sticky; top: 0; }
+td.name-col { text-align: left; font-weight: 600; min-width: 110px; padding-left: 10px; }
+td.name-col small { color: var(--muted); font-weight: 400; font-size: 10px; }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: var(--card-2); }
+td .tick { color: var(--success); font-weight: bold; font-size: 14px; }
+td .no-tick { color: var(--muted); opacity: .3; }
+td.total { font-weight: 700; color: var(--primary); background: var(--bg-2) !important; }
+thead th:first-child { border-radius: 12px 0 0 0; }
+thead th:last-child { border-radius: 0 12px 0 0; }
+
+/* ===== STATS ===== */
+.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
+.stat {
+  background: var(--card); border-radius: 14px; padding: 14px 10px;
+  text-align: center; border: 1px solid var(--border);
+}
+.stat .num { font-size: 24px; font-weight: 700; color: var(--primary); }
+.stat .label { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .5px; }
+
+/* ===== OCR ===== */
+#camWrap { margin: 12px 0; }
+#cam {
+  width: 100%; border-radius: 12px; background: #000; display: block;
+  aspect-ratio: 4/3; object-fit: cover;
+}
+.ocr-status {
+  font-size: 12px; color: var(--muted); margin-top: 8px;
+  padding: 10px; background: var(--bg-2); border-radius: 8px;
+  white-space: pre-wrap; max-height: 120px; overflow-y: auto;
+  font-family: ui-monospace, monospace;
+}
+
+/* ===== TOAST ===== */
+#toastWrap {
+  position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%); z-index: 200;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+  pointer-events: none; width: calc(100% - 32px); max-width: 400px;
+}
+.toast {
+  background: var(--card); color: var(--text);
+  padding: 12px 18px; border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  font-size: 14px; font-weight: 500;
+  animation: toastIn .3s ease, toastOut .3s ease 2.7s forwards;
+  border-left: 4px solid var(--primary);
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.success { border-left-color: var(--success); }
+.toast.error { border-left-color: var(--danger); }
+.toast.warning { border-left-color: var(--warning); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-20px); } }
+
+/* ===== SEARCH ===== */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap input { margin: 0; padding-left: 42px; }
+.search-wrap::before {
+  content: '🔍'; position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%); font-size: 16px; pointer-events: none;
+}
+
+/* ===== SKELETON ===== */
+@media (max-width: 400px) {
+  .stats { gap: 8px; }
+  .stat .num { font-size: 20px; }
+}
 </style>
 </head>
 <body>
 
-<header>📡 NFC Yoklama</header>
+<header>
+  <div class="logo">📡</div>
+  <h1>NFC Yoklama<small>Öğrenci Devam Takibi</small></h1>
+  <button class="theme-btn" id="themeBtn" title="Tema">🌙</button>
+</header>
 
 <main>
-  <!-- YOKLAMA SEKMESİ -->
+  <!-- ================= YOKLAMA ================= -->
   <section id="tab-rollcall">
     <div class="card">
-      <h2>Yoklama Al</h2>
+      <h2>📍 Yoklama Al</h2>
       <label>Ders</label>
       <select id="rcLesson"></select>
       <label>Hafta</label>
       <select id="rcWeek"></select>
-      <button class="btn scan" id="btnStart">🔍 Yoklama Al (NFC)</button>
-      <button class="btn secondary" id="btnStop">Durdur</button>
-      <div id="rcStatus" class="status waiting">Hazır</div>
+      <div class="nfc-scanner" id="nfcScanner">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <div class="center">📱</div>
+      </div>
+      <button class="btn scan" id="btnStart">📡 Yoklama Başlat</button>
+      <button class="btn secondary hidden" id="btnStop">⏹ Durdur</button>
+      <div class="status waiting" id="rcStatus">
+        <span class="pulse"></span><span>Hazır</span>
+      </div>
     </div>
+
     <div class="card">
-      <h2>Bu Oturumda Gelenler</h2>
-      <div id="rcList"><div class="empty">Henüz kimse okutmadı</div></div>
+      <h2>✅ Bu Oturumda Gelenler <span class="badge" id="rcCount">0</span></h2>
+      <div id="rcList"><div class="empty"><div class="emoji">📭</div>Henüz kimse okutmadı</div></div>
     </div>
   </section>
 
-  <!-- AYARLAR SEKMESİ -->
+  <!-- ================= RAPOR ================= -->
+  <section id="tab-report" class="hidden">
+    <div class="card">
+      <h2>📊 Rapor</h2>
+      <label>Ders</label>
+      <select id="rpLesson"></select>
+      <div class="stats">
+        <div class="stat"><div class="num" id="stStudents">0</div><div class="label">Öğrenci</div></div>
+        <div class="stat"><div class="num" id="stAvg">0</div><div class="label">Ort. Katılım</div></div>
+        <div class="stat"><div class="num" id="stWeek">-</div><div class="label">Aktif Hafta</div></div>
+      </div>
+      <button class="btn secondary" id="btnCsv">📥 CSV Olarak İndir</button>
+    </div>
+    <div class="card">
+      <div class="search-wrap"><input id="rpSearch" placeholder="Öğrenci ara..."></div>
+      <div class="table-wrap" id="rpTable"><div class="empty"><div class="emoji">📋</div>Ders seçin</div></div>
+    </div>
+  </section>
+
+  <!-- ================= AYARLAR ================= -->
   <section id="tab-settings" class="hidden">
     <div class="card">
-      <h2>Dersler</h2>
+      <h2>📚 Dersler</h2>
       <div id="lessonList"></div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <input id="newLesson" placeholder="Yeni ders adı" style="margin:0;">
-        <button class="btn" style="width:auto; margin:0; white-space:nowrap;" id="btnAddLesson">Ekle</button>
+      <div class="input-row">
+        <input id="newLesson" placeholder="Yeni ders adı...">
+        <button class="btn" id="btnAddLesson">+ Ekle</button>
       </div>
     </div>
     <div class="card">
-      <h2>Veri</h2>
-      <button class="btn secondary" id="btnExport">Yedek Al (JSON)</button>
-      <button class="btn danger" id="btnReset">Tüm Verileri Sıfırla</button>
-    </div>
-  </section>
-
-  <!-- RAPOR SEKMESİ -->
-  <section id="tab-report" class="hidden">
-    <div class="card">
-      <h2>Rapor</h2>
-      <label>Ders</label>
-      <select id="rpLesson"></select>
+      <h2>💾 Veri Yönetimi</h2>
+      <button class="btn secondary" id="btnExport">📤 Yedek Al (JSON)</button>
+      <button class="btn secondary" id="btnImport">📥 Yedek Yükle</button>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+      <button class="btn danger" id="btnReset">🗑️ Tüm Verileri Sıfırla</button>
     </div>
     <div class="card">
-      <div class="table-wrap" id="rpTable"><div class="empty">Ders seçin</div></div>
+      <h2>ℹ️ Uygulama</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+        <strong style="color:var(--text)">NFC Yoklama v2.0</strong><br>
+        Web NFC API ile çalışır. Android + Chrome (HTTPS) gerekir.<br>
+        Tüm veriler cihazınızda (localStorage) saklanır.
+      </p>
     </div>
   </section>
 </main>
 
 <nav>
-  <button data-tab="rollcall" class="active">📡 Yoklama</button>
-  <button data-tab="report">📊 Rapor</button>
-  <button data-tab="settings">⚙️ Ayarlar</button>
+  <button data-tab="rollcall" class="active"><span class="nav-icon">📡</span>Yoklama</button>
+  <button data-tab="report"><span class="nav-icon">📊</span>Rapor</button>
+  <button data-tab="settings"><span class="nav-icon">⚙️</span>Ayarlar</button>
 </nav>
 
-<!-- KİMLİK TANITMA MODALI -->
+<div id="toastWrap"></div>
+
+<!-- ================= MODAL: KİMLİK TANITMA ================= -->
 <div class="modal-bg hidden" id="modalId">
   <div class="modal">
+    <div class="handle"></div>
     <h3>🆔 Kimlik Tanıtma</h3>
-    <p style="font-size:13px;color:#64748b;margin-bottom:10px;">Bu kart bu derse kayıtlı değil. Öğrenci bilgilerini girin.</p>
+    <p class="subtitle">Bu kart bu derse kayıtlı değil. Öğrenci bilgilerini girin veya kimlik kartını tarayın.</p>
     <label>Kart UID</label>
     <input id="midUid" readonly>
     <label>Okul No</label>
-    <input id="midNo" placeholder="örn. 1234">
+    <input id="midNo" placeholder="örn. 1234" inputmode="numeric">
     <label>Ad</label>
     <input id="midName" placeholder="Ad">
     <label>Soyad</label>
     <input id="midSurname" placeholder="Soyad">
-    <button class="btn scan" id="btnOcr">📷 Kimlik Kartını Tara (OCR)</button>
+    <button class="btn success" id="btnOcr">📷 Kimlik Kartını Tara (OCR)</button>
     <div id="camWrap" class="hidden">
-      <video id="cam" autoplay playsinline></video>
+      <video id="cam" autoplay playsinline muted></video>
       <div class="ocr-status" id="ocrStatus"></div>
       <button class="btn secondary" id="btnOcrStop">Kamerayı Kapat</button>
     </div>
-    <button class="btn" id="btnSaveId">✅ Kaydet ve Geldi İşaretle</button>
+    <button class="btn success" id="btnSaveId">✅ Kaydet ve Geldi İşaretle</button>
     <button class="btn secondary" id="btnCancelId">İptal</button>
   </div>
 </div>
 
 <script>
-/* ================== DEPOLAMA ================== */
-const DB_KEY = 'nfc_yoklama_v1';
+/* ============ TOAST ============ */
+function toast(msg, type='info', icon='ℹ️') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+/* ============ DB ============ */
+const DB_KEY = 'nfc_yoklama_v2';
 let db;
 
 function loadDB() {
-  try {
-    db = JSON.parse(localStorage.getItem(DB_KEY));
-  } catch(e) { db = null; }
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch { db = null; }
   if (!db || !db.lessons) {
     db = {
       lessons: Array.from({length:5}, (_,i) => ({
@@ -159,20 +474,24 @@ function loadDB() {
   }
 }
 function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-
-/* ================== YARDIMCILAR ================== */
 function getLesson(id) { return db.lessons.find(l => l.id === id); }
+function findStudentByUid(lesson, uid) { return lesson.students.find(s => s.uid === uid); }
+function ensure14Weeks(s) { if (!s.weeks) s.weeks = []; while (s.weeks.length < 14) s.weeks.push(false); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function initials(n, s) { return ((n||'')[0]||'') + ((s||'')[0]||''); }
 
-function findStudentByUid(lesson, uid) {
-  return lesson.students.find(s => s.uid === uid);
+/* ============ TEMA ============ */
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === 'light' ? '☀️' : '🌙';
+  localStorage.setItem('nfc_theme', t);
+  document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f1f5f9' : '#0f172a';
 }
+applyTheme(localStorage.getItem('nfc_theme') || 'dark');
+themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 
-function ensure14Weeks(student) {
-  if (!student.weeks) student.weeks = new Array(14).fill(false);
-  while (student.weeks.length < 14) student.weeks.push(false);
-}
-
-/* ================== UI: SEKMELER ================== */
+/* ============ NAV ============ */
 document.querySelectorAll('nav button').forEach(b => {
   b.onclick = () => {
     document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
@@ -185,48 +504,59 @@ document.querySelectorAll('nav button').forEach(b => {
   };
 });
 
-/* ================== UI: YOKLAMA ================== */
+/* ============ YOKLAMA ============ */
 const rcLesson = document.getElementById('rcLesson');
 const rcWeek = document.getElementById('rcWeek');
 const rcStatus = document.getElementById('rcStatus');
 const rcList = document.getElementById('rcList');
+const rcCount = document.getElementById('rcCount');
+const nfcScanner = document.getElementById('nfcScanner');
+const btnStart = document.getElementById('btnStart');
+const btnStop = document.getElementById('btnStop');
+
+let sessionStudents = [];
 
 function renderRollcallSelectors() {
   const curL = rcLesson.value;
   rcLesson.innerHTML = db.lessons.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
   if (curL && getLesson(curL)) rcLesson.value = curL;
-  rcWeek.innerHTML = Array.from({length:14}, (_,i) => `<option value="${i}">${i+1}. Hafta</option>`).join('');
+  if (!rcWeek.innerHTML) {
+    rcWeek.innerHTML = Array.from({length:14}, (_,i) => `<option value="${i}">${i+1}. Hafta</option>`).join('');
+  }
   renderSessionList();
 }
 
-let sessionStudents = []; // bu oturumda gelenler
-
 function renderSessionList() {
+  rcCount.textContent = sessionStudents.length;
   if (sessionStudents.length === 0) {
-    rcList.innerHTML = '<div class="empty">Henüz kimse okutmadı</div>';
+    rcList.innerHTML = '<div class="empty"><div class="emoji">📭</div>Henüz kimse okutmadı</div>';
     return;
   }
-  rcList.innerHTML = sessionStudents.map(s =>
-    `<div class="list-item attended">
-       <div><div class="name">${esc(s.name)} ${esc(s.surname)}</div>
-       <div class="sub">No: ${esc(s.schoolNo)}</div></div>
-       <span>✔</span>
-     </div>`
-  ).join('');
+  rcList.innerHTML = sessionStudents.map(s => `
+    <div class="list-item attended">
+      <div class="avatar">${esc(initials(s.name, s.surname).toUpperCase())}</div>
+      <div class="info">
+        <div class="name">${esc(s.name)} ${esc(s.surname)}</div>
+        <div class="sub">No: ${esc(s.schoolNo)}</div>
+      </div>
+      <span class="tick">✔</span>
+    </div>
+  `).join('');
 }
 
 function setStatus(msg, type='waiting') {
-  rcStatus.textContent = msg;
   rcStatus.className = 'status ' + type;
+  rcStatus.innerHTML = `<span class="pulse"></span><span>${msg}</span>`;
 }
 
-/* ================== NFC ================== */
+/* ============ NFC ============ */
 let ndefController = null;
 let scanning = false;
 
 async function startNFC() {
   if (!('NDEFReader' in window)) {
-    setStatus('Bu cihaz/tarayıcı Web NFC desteklemiyor. (Android Chrome gerekir)', 'error');
+    setStatus('Web NFC desteklenmiyor (Android Chrome gerekir)', 'error');
+    toast('Bu cihaz Web NFC desteklemiyor', 'error', '❌');
     return;
   }
   try {
@@ -234,11 +564,16 @@ async function startNFC() {
     const reader = new NDEFReader();
     await reader.scan({ signal: ndefController.signal });
     scanning = true;
-    setStatus('📡 Kart okutun...', 'waiting');
+    nfcScanner.classList.add('active');
+    btnStart.classList.add('hidden');
+    btnStop.classList.remove('hidden');
+    setStatus('Kartınızı okutun...', 'waiting');
+    toast('NFC taraması başladı', 'success', '📡');
     reader.onreading = (e) => onNFCCard(e.serialNumber);
-    reader.onreadingerror = () => setStatus('Kart okunamadı, tekrar deneyin', 'error');
-  } catch(err) {
-    setStatus('NFC başlatılamadı: ' + err.message, 'error');
+    reader.onreadingerror = () => { setStatus('Kart okunamadı', 'error'); toast('Kart okunamadı', 'error', '⚠️'); };
+  } catch (err) {
+    setStatus('NFC başlatılamadı', 'error');
+    toast('Hata: ' + err.message, 'error', '❌');
     scanning = false;
   }
 }
@@ -246,61 +581,58 @@ async function startNFC() {
 function stopNFC() {
   if (ndefController) { ndefController.abort(); ndefController = null; }
   scanning = false;
+  nfcScanner.classList.remove('active');
+  btnStart.classList.remove('hidden');
+  btnStop.classList.add('hidden');
   setStatus('Durduruldu', 'waiting');
 }
 
-document.getElementById('btnStart').onclick = () => {
-  sessionStudents = [];
-  renderSessionList();
-  startNFC();
-};
-document.getElementById('btnStop').onclick = stopNFC;
+btnStart.onclick = () => { sessionStudents = []; renderSessionList(); startNFC(); };
+btnStop.onclick = stopNFC;
 
 function onNFCCard(uid) {
-  const lessonId = rcLesson.value;
+  const lesson = getLesson(rcLesson.value);
   const week = parseInt(rcWeek.value, 10);
-  const lesson = getLesson(lessonId);
   if (!lesson) return;
 
   let student = findStudentByUid(lesson, uid);
   if (student) {
     ensure14Weeks(student);
+    const already = student.weeks[week];
     student.weeks[week] = true;
     saveDB();
-    if (!sessionStudents.find(s => s.uid === uid)) {
-      sessionStudents.push(student);
-    }
+    if (!sessionStudents.find(s => s.uid === uid)) sessionStudents.push(student);
     renderSessionList();
-    setStatus(`✔ ${student.name} ${student.surname} — Geldi`, 'success');
+    setStatus(`${student.name} ${student.surname} — Geldi`, 'success');
+    toast(already ? `${student.name} zaten işaretliydi` : `${student.name} ${student.surname} geldi`, 'success', '✅');
   } else {
     openIdModal(uid, lesson, week);
   }
 }
 
-/* ================== KİMLİK TANITMA ================== */
+/* ============ MODAL ============ */
 const modalId = document.getElementById('modalId');
 const midUid = document.getElementById('midUid');
 const midNo = document.getElementById('midNo');
 const midName = document.getElementById('midName');
 const midSurname = document.getElementById('midSurname');
-let pendingCard = null; // {uid, lesson, week}
+let pendingCard = null;
 
 function openIdModal(uid, lesson, week) {
   pendingCard = { uid, lesson, week };
   midUid.value = uid;
-  midNo.value = '';
-  midName.value = '';
-  midSurname.value = '';
+  midNo.value = ''; midName.value = ''; midSurname.value = '';
   stopOcr();
   modalId.classList.remove('hidden');
-  setStatus('🆕 Yeni kart: ' + uid, 'waiting');
+  setStatus('Yeni kart: ' + uid, 'waiting');
+  toast('Yeni kart algılandı', 'warning', '🆕');
 }
 
 document.getElementById('btnCancelId').onclick = () => {
   modalId.classList.add('hidden');
   pendingCard = null;
   stopOcr();
-  if (scanning) setStatus('📡 Kart okutun...', 'waiting');
+  if (scanning) setStatus('Kartınızı okutun...', 'waiting');
 };
 
 document.getElementById('btnSaveId').onclick = () => {
@@ -309,18 +641,16 @@ document.getElementById('btnSaveId').onclick = () => {
   const name = midName.value.trim();
   const surname = midSurname.value.trim();
   if (!schoolNo || !name || !surname) {
-    alert('Lütfen Okul No, Ad ve Soyadı girin.');
+    toast('Tüm alanları doldurun', 'error', '⚠️');
     return;
   }
   const lesson = getLesson(pendingCard.lesson.id);
-  const week = pendingCard.week;
   const student = {
     uid: pendingCard.uid,
     schoolNo, name, surname,
     weeks: new Array(14).fill(false)
   };
-  // ilk geldiği hafta "Geldi", önceki tüm haftalar "Yok"
-  student.weeks[week] = true;
+  student.weeks[pendingCard.week] = true;
   lesson.students.push(student);
   saveDB();
   sessionStudents.push(student);
@@ -328,213 +658,4 @@ document.getElementById('btnSaveId').onclick = () => {
   modalId.classList.add('hidden');
   pendingCard = null;
   stopOcr();
-  setStatus(`✔ ${name} ${surname} kaydedildi ve geldi işaretlendi`, 'success');
-};
-
-/* ================== OCR ================== */
-let videoStream = null;
-let ocrWorker = null;
-
-async function startOcr() {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment' }
-    });
-    videoStream = stream;
-    const video = document.getElementById('cam');
-    video.srcObject = stream;
-    document.getElementById('camWrap').classList.remove('hidden');
-    document.getElementById('ocrStatus').textContent = 'Kamera açıldı. Kartı hizalayın...';
-  } catch(e) {
-    alert('Kamera açılamadı: ' + e.message);
-  }
-}
-function stopOcr() {
-  if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
-  document.getElementById('camWrap').classList.add('hidden');
-}
-
-document.getElementById('btnOcr').onclick = async () => {
-  if (videoStream) {
-    // Zaten açıksa tarama yap
-    await runOcr();
-  } else {
-    await startOcr();
-    document.getElementById('btnOcr').textContent = '📷 Tara (Kamera hazır)';
-  }
-};
-document.getElementById('btnOcrStop').onclick = () => {
-  stopOcr();
-  document.getElementById('btnOcr').textContent = '📷 Kimlik Kartını Tara (OCR)';
-};
-
-async function runOcr() {
-  const video = document.getElementById('cam');
-  const statusEl = document.getElementById('ocrStatus');
-  statusEl.textContent = 'Metin okunuyor, lütfen bekleyin...';
-  try {
-    // Kareyi canvas'a al
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0);
-    const dataUrl = canvas.toDataURL('image/png');
-
-    const { createWorker } = Tesseract;
-    const worker = await createWorker('tur');
-    const { data: { text } } = await worker.recognize(dataUrl);
-    await worker.terminate();
-
-    statusEl.textContent = 'Okunan metin:\n' + text.slice(0, 300);
-    parseOcrText(text);
-    stopOcr();
-    document.getElementById('btnOcr').textContent = '📷 Kimlik Kartını Tara (OCR)';
-  } catch(e) {
-    statusEl.textContent = 'OCR hatası: ' + e.message;
-  }
-}
-
-function parseOcrText(text) {
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  // Okul no: 3-8 haneli sayı
-  let schoolNo = '';
-  for (const l of lines) {
-    const m = l.match(/\b\d{3,8}\b/);
-    if (m) { schoolNo = m[0]; break; }
-  }
-  // Ad Soyad: TCKN olmayan, sayı içermeyen, 2+ kelimeli büyük harf satır
-  let fullName = '';
-  for (const l of lines) {
-    if (/\d/.test(l)) continue;
-    if (l.length < 4) continue;
-    const words = l.split(/\s+/);
-    if (words.length >= 2 && words.every(w => w.length >= 2)) {
-      fullName = l;
-      break;
-    }
-  }
-  if (schoolNo) midNo.value = schoolNo;
-  if (fullName) {
-    const parts = fullName.split(/\s+/);
-    midName.value = parts[0];
-    midSurname.value = parts.slice(1).join(' ');
-  }
-  document.getElementById('ocrStatus').textContent += '\n\n➡ Form alanları dolduruldu (kontrol edin).';
-}
-
-/* ================== AYARLAR ================== */
-function renderSettings() {
-  const el = document.getElementById('lessonList');
-  if (db.lessons.length === 0) {
-    el.innerHTML = '<div class="empty">Ders yok. Aşağıdan ekleyin.</div>';
-    return;
-  }
-  el.innerHTML = db.lessons.map(l => `
-    <div class="list-item">
-      <input class="name" data-id="${l.id}" value="${esc(l.name)}" style="margin:0;padding:8px;">
-      <button class="icon-btn" data-del="${l.id}" title="Sil">🗑️</button>
-    </div>
-  `).join('');
-
-  el.querySelectorAll('input[data-id]').forEach(inp => {
-    inp.onchange = () => {
-      const l = getLesson(inp.dataset.id);
-      if (l) { l.name = inp.value.trim() || 'Ders'; saveDB(); renderRollcallSelectors(); }
-    };
-  });
-  el.querySelectorAll('button[data-del]').forEach(btn => {
-    btn.onclick = () => {
-      if (!confirm('Bu ders ve tüm öğrencileri silinsin mi?')) return;
-      db.lessons = db.lessons.filter(l => l.id !== btn.dataset.del);
-      saveDB();
-      renderSettings();
-      renderRollcallSelectors();
-    };
-  });
-}
-
-document.getElementById('btnAddLesson').onclick = () => {
-  const val = document.getElementById('newLesson').value.trim();
-  if (!val) return;
-  db.lessons.push({
-    id: 'L' + Date.now(),
-    name: val,
-    students: []
-  });
-  document.getElementById('newLesson').value = '';
-  saveDB();
-  renderSettings();
-  renderRollcallSelectors();
-};
-
-document.getElementById('btnExport').onclick = () => {
-  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'nfc-yoklama-yedek.json';
-  a.click();
-};
-
-document.getElementById('btnReset').onclick = () => {
-  if (!confirm('TÜM veriler silinecek. Emin misiniz?')) return;
-  localStorage.removeItem(DB_KEY);
-  loadDB();
-  renderSettings();
-  renderRollcallSelectors();
-  renderReport();
-};
-
-/* ================== RAPOR ================== */
-const rpLesson = document.getElementById('rpLesson');
-const rpTable = document.getElementById('rpTable');
-
-rpLesson.onchange = renderReport;
-
-function renderReport() {
-  const curL = rpLesson.value;
-  rpLesson.innerHTML = db.lessons.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
-  if (curL && getLesson(curL)) rpLesson.value = curL;
-  const lesson = getLesson(rpLesson.value);
-  if (!lesson) { rpTable.innerHTML = '<div class="empty">Ders yok</div>'; return; }
-  if (lesson.students.length === 0) {
-    rpTable.innerHTML = '<div class="empty">Bu derste kayıtlı öğrenci yok</div>';
-    return;
-  }
-
-  let html = '<table><thead><tr><th>Öğrenci</th>';
-  for (let w = 1; w <= 14; w++) html += `<th>${w}</th>`;
-  html += '<th>Toplam</th></tr></thead><tbody>';
-
-  lesson.students.forEach(s => {
-    ensure14Weeks(s);
-    const total = s.weeks.filter(Boolean).length;
-    html += `<tr><td class="name-col">${esc(s.name)} ${esc(s.surname)}<br><small style="color:#64748b">#${esc(s.schoolNo)}</small></td>`;
-    for (let w = 0; w < 14; w++) {
-      html += `<td>${s.weeks[w] ? '<span class="tick">✔</span>' : ''}</td>`;
-    }
-    html += `<td class="total">${total}</td></tr>`;
-  });
-  html += '</tbody></table>';
-  rpTable.innerHTML = html;
-}
-
-/* ================== YARDIMCI ================== */
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
-/* ================== BAŞLAT ================== */
-loadDB();
-renderRollcallSelectors();
-renderSettings();
-renderReport();
-
-// Service worker
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
-</script>
-</body>
-</html>
+  setStatus(`${name} ${surname} kay
