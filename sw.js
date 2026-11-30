@@ -1,4 +1,4 @@
-const CACHE = 'nfc-yoklama-v1';
+const CACHE = 'nfc-yoklama-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,31 +8,37 @@ const ASSETS = [
   'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
 ];
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', e => {
+self.addEventListener('install', function(e){
   e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.open(CACHE).then(function(c){
+      return c.addAll(ASSETS).catch(function(){ /* bazıları eksik olabilir */ });
+    }).then(function(){ return self.skipWaiting(); })
   );
 });
 
-self.addEventListener('fetch', e => {
+self.addEventListener('activate', function(e){
+  e.waitUntil(
+    caches.keys().then(function(keys){
+      return Promise.all(
+        keys.filter(function(k){ return k !== CACHE; })
+            .map(function(k){ return caches.delete(k); })
+      );
+    }).then(function(){ return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function(e){
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(cached => {
+    caches.match(e.request).then(function(cached){
       if (cached) return cached;
-      return fetch(e.request).then(res => {
-        // Aynı origin ise cache'e ekle
-        if (res.ok && new URL(e.request.url).origin === location.origin) {
-          const clone = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, clone));
+      return fetch(e.request).then(function(res){
+        if (res && res.ok && new URL(e.request.url).origin === location.origin) {
+          var clone = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(e.request, clone); });
         }
         return res;
-      }).catch(() => cached);
+      }).catch(function(){ return cached; });
     })
   );
 });

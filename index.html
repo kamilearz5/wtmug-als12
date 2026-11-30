@@ -4,332 +4,147 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>NFC Yoklama</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-:root {
-  --bg: #0f172a;
-  --bg-2: #1e293b;
-  --card: #1e293b;
-  --card-2: #334155;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --primary: #3b82f6;
-  --primary-2: #2563eb;
-  --success: #10b981;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --border: #334155;
-  --radius: 16px;
-  --shadow: 0 4px 20px rgba(0,0,0,.3);
-}
-[data-theme="light"] {
-  --bg: #f1f5f9;
-  --bg-2: #e2e8f0;
-  --card: #ffffff;
-  --card-2: #f8fafc;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --shadow: 0 4px 20px rgba(0,0,0,.08);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { overscroll-behavior: none; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
-  transition: background .3s, color .3s;
-}
-
-/* ===== HEADER ===== */
-header {
-  position: sticky; top: 0; z-index: 50;
-  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-  color: white;
-  padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
-  display: flex; align-items: center; gap: 12px;
-  box-shadow: 0 2px 12px rgba(0,0,0,.25);
-}
-header .logo {
-  width: 36px; height: 36px; border-radius: 10px;
-  background: rgba(255,255,255,.2);
-  display: grid; place-items: center; font-size: 20px;
-  backdrop-filter: blur(10px);
-}
-header h1 { font-size: 17px; font-weight: 600; flex: 1; letter-spacing: .3px; }
-header h1 small { display: block; font-size: 11px; font-weight: 400; opacity: .8; margin-top: 1px; }
-header .theme-btn {
-  width: 40px; height: 40px; border-radius: 10px; border: none;
-  background: rgba(255,255,255,.15); color: white; font-size: 18px;
-  cursor: pointer; transition: background .2s;
-}
-header .theme-btn:active { background: rgba(255,255,255,.3); }
-
-/* ===== MAIN ===== */
-main { padding: 16px; max-width: 900px; margin: 0 auto; }
-section { animation: fadeIn .3s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.hidden { display: none !important; }
-
-/* ===== NAV ===== */
-nav {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-  background: var(--card);
-  display: flex;
-  border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -4px 20px rgba(0,0,0,.15);
-}
-nav button {
-  flex: 1; padding: 10px 4px 12px; border: none; background: none;
-  font-size: 11px; color: var(--muted); cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  transition: color .2s; position: relative;
-}
-nav button .nav-icon { font-size: 22px; transition: transform .2s; }
-nav button.active { color: var(--primary); font-weight: 600; }
-nav button.active .nav-icon { transform: translateY(-2px) scale(1.1); }
-nav button.active::before {
-  content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 3px;
-  background: var(--primary); border-radius: 0 0 3px 3px;
-}
-
-/* ===== CARD ===== */
-.card {
-  background: var(--card); border-radius: var(--radius);
-  padding: 18px; margin-bottom: 14px;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
-}
-.card h2 {
-  font-size: 15px; font-weight: 600; margin-bottom: 14px;
-  color: var(--text); display: flex; align-items: center; gap: 8px;
-}
-.card h2 .badge {
-  background: var(--primary); color: white; font-size: 11px;
-  padding: 2px 8px; border-radius: 20px; font-weight: 600;
-}
-
-/* ===== FORM ===== */
-label { display: block; font-size: 12px; margin-bottom: 6px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
-select, input {
-  width: 100%; padding: 13px 14px;
-  border: 1.5px solid var(--border); border-radius: 12px;
-  font-size: 15px; margin-bottom: 12px;
-  background: var(--card-2); color: var(--text);
-  transition: border-color .2s, box-shadow .2s;
-  font-family: inherit;
-}
-select:focus, input:focus {
-  outline: none; border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(59,130,246,.15);
-}
-input[readonly] { background: var(--bg-2); color: var(--muted); cursor: not-allowed; }
-
-/* ===== BUTTONS ===== */
-.btn {
-  width: 100%; padding: 14px 16px; border: none; border-radius: 12px;
-  font-size: 15px; font-weight: 600; cursor: pointer;
-  background: var(--primary); color: white;
-  margin-bottom: 10px;
-  transition: transform .1s, background .2s, box-shadow .2s;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: inherit;
-}
-.btn:active { transform: scale(.97); }
-.btn:hover { background: var(--primary-2); }
-.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.btn.secondary { background: var(--card-2); color: var(--text); border: 1.5px solid var(--border); }
-.btn.secondary:hover { background: var(--bg-2); }
-.btn.success { background: var(--success); }
-.btn.success:hover { background: #059669; }
-.btn.danger { background: var(--danger); }
-.btn.danger:hover { background: #dc2626; }
-.btn.scan { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 16px rgba(16,185,129,.4); }
-.btn.scan:hover { box-shadow: 0 6px 24px rgba(16,185,129,.5); }
-.btn:last-child { margin-bottom: 0; }
-
-/* ===== STATUS ===== */
-.status {
-  padding: 14px; border-radius: 12px; font-size: 14px; text-align: center;
-  margin: 12px 0; font-weight: 500; transition: all .3s;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-}
-.status.waiting { background: rgba(245,158,11,.15); color: var(--warning); }
-.status.success { background: rgba(16,185,129,.15); color: var(--success); }
-.status.error { background: rgba(239,68,68,.15); color: var(--danger); }
-.status .pulse {
-  width: 10px; height: 10px; border-radius: 50%; background: currentColor;
-  animation: pulse 1.5s infinite;
-}
-@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .4; transform: scale(1.3);} }
-
-/* ===== NFC ANIMATION ===== */
-.nfc-scanner {
-  position: relative; width: 140px; height: 140px; margin: 16px auto;
-  display: none;
-}
-.nfc-scanner.active { display: block; }
-.nfc-scanner .ring {
-  position: absolute; inset: 0; border-radius: 50%;
-  border: 3px solid var(--success);
-  animation: nfcPulse 2s ease-out infinite;
-  opacity: 0;
-}
-.nfc-scanner .ring:nth-child(2) { animation-delay: .5s; }
-.nfc-scanner .ring:nth-child(3) { animation-delay: 1s; }
-@keyframes nfcPulse {
-  0% { transform: scale(.3); opacity: 1; }
-  100% { transform: scale(1); opacity: 0; }
-}
-.nfc-scanner .center {
-  position: absolute; inset: 30%; border-radius: 50%;
-  background: linear-gradient(135deg, #10b981, #059669);
-  display: grid; place-items: center; font-size: 36px;
-  box-shadow: 0 0 30px rgba(16,185,129,.6);
-}
-
-/* ===== LIST ===== */
-.list-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px; border-radius: 12px;
-  margin-bottom: 8px; transition: all .2s;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-}
-.list-item:last-child { margin-bottom: 0; }
-.list-item.attended {
-  background: rgba(16,185,129,.1);
-  border-color: rgba(16,185,129,.3);
-}
-.list-item .avatar {
-  width: 40px; height: 40px; border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  display: grid; place-items: center; color: white;
-  font-weight: 700; font-size: 15px; flex-shrink: 0;
-}
-.list-item.attended .avatar { background: linear-gradient(135deg, #10b981, #059669); }
-.list-item .info { flex: 1; min-width: 0; }
-.list-item .info .name { font-size: 14px; font-weight: 600; color: var(--text); }
-.list-item .info .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.list-item .tick { font-size: 22px; color: var(--success); }
-
-/* ===== EMPTY ===== */
-.empty {
-  text-align: center; color: var(--muted); padding: 40px 20px;
-  font-size: 14px;
-}
-.empty .emoji { font-size: 48px; margin-bottom: 8px; opacity: .5; }
-
-/* ===== SETTINGS INPUT ROW ===== */
-.input-row { display: flex; gap: 8px; margin-top: 10px; }
-.input-row input { margin: 0; flex: 1; }
-.input-row .btn { width: auto; margin: 0; padding: 13px 20px; white-space: nowrap; }
-
-/* ===== MODAL ===== */
-.modal-bg {
-  position: fixed; inset: 0; z-index: 100;
-  background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
-  display: flex; align-items: flex-end; justify-content: center;
-  animation: modalFadeIn .2s ease;
-}
-@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
-.modal {
-  background: var(--card);
-  width: 100%; max-width: 500px;
-  border-radius: 24px 24px 0 0;
-  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
-  max-height: 92vh; overflow-y: auto;
-  animation: modalSlideUp .3s cubic-bezier(.4,0,.2,1);
-}
-@keyframes modalSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.modal .handle {
-  width: 40px; height: 4px; border-radius: 2px;
-  background: var(--border); margin: 0 auto 16px;
-}
-.modal h3 { font-size: 18px; margin-bottom: 6px; color: var(--text); }
-.modal .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
-
-/* ===== TABLE ===== */
-.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-th, td { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: center; }
-th { background: var(--bg-2); color: var(--text); font-weight: 600; position: sticky; top: 0; }
-td.name-col { text-align: left; font-weight: 600; min-width: 110px; padding-left: 10px; }
-td.name-col small { color: var(--muted); font-weight: 400; font-size: 10px; }
-tr:last-child td { border-bottom: none; }
-tr:nth-child(even) td { background: var(--card-2); }
-td .tick { color: var(--success); font-weight: bold; font-size: 14px; }
-td .no-tick { color: var(--muted); opacity: .3; }
-td.total { font-weight: 700; color: var(--primary); background: var(--bg-2) !important; }
-thead th:first-child { border-radius: 12px 0 0 0; }
-thead th:last-child { border-radius: 0 12px 0 0; }
-
-/* ===== STATS ===== */
-.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
-.stat {
-  background: var(--card); border-radius: 14px; padding: 14px 10px;
-  text-align: center; border: 1px solid var(--border);
-}
-.stat .num { font-size: 24px; font-weight: 700; color: var(--primary); }
-.stat .label { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .5px; }
-
-/* ===== OCR ===== */
-#camWrap { margin: 12px 0; }
-#cam {
-  width: 100%; border-radius: 12px; background: #000; display: block;
-  aspect-ratio: 4/3; object-fit: cover;
-}
-.ocr-status {
-  font-size: 12px; color: var(--muted); margin-top: 8px;
-  padding: 10px; background: var(--bg-2); border-radius: 8px;
-  white-space: pre-wrap; max-height: 120px; overflow-y: auto;
-  font-family: ui-monospace, monospace;
-}
-
-/* ===== TOAST ===== */
-#toastWrap {
-  position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%;
-  transform: translateX(-50%); z-index: 200;
-  display: flex; flex-direction: column; gap: 8px; align-items: center;
-  pointer-events: none; width: calc(100% - 32px); max-width: 400px;
-}
-.toast {
-  background: var(--card); color: var(--text);
-  padding: 12px 18px; border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3);
-  font-size: 14px; font-weight: 500;
-  animation: toastIn .3s ease, toastOut .3s ease 2.7s forwards;
-  border-left: 4px solid var(--primary);
-  pointer-events: auto;
-  display: flex; align-items: center; gap: 10px;
-}
-.toast.success { border-left-color: var(--success); }
-.toast.error { border-left-color: var(--danger); }
-.toast.warning { border-left-color: var(--warning); }
-@keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes toastOut { to { opacity: 0; transform: translateY(-20px); } }
-
-/* ===== SEARCH ===== */
-.search-wrap { position: relative; margin-bottom: 12px; }
-.search-wrap input { margin: 0; padding-left: 42px; }
-.search-wrap::before {
-  content: '🔍'; position: absolute; left: 14px; top: 50%;
-  transform: translateY(-50%); font-size: 16px; pointer-events: none;
-}
-
-/* ===== SKELETON ===== */
-@media (max-width: 400px) {
-  .stats { gap: 8px; }
-  .stat .num { font-size: 20px; }
-}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--text:#f1f5f9;--muted:#94a3b8;
+--primary:#3b82f6;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--border:#334155}
+[data-theme="light"]{--bg:#f1f5f9;--card:#fff;--card2:#f1f5f9;--text:#0f172a;
+--muted:#64748b;--border:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+background:var(--bg);color:var(--text);min-height:100vh;
+padding-bottom:calc(80px + env(safe-area-inset-bottom));transition:background .3s,color .3s}
+header{position:sticky;top:0;z-index:50;
+background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;
+padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+header .logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.2);
+display:grid;place-items:center;font-size:20px}
+header h1{font-size:17px;font-weight:600;flex:1}
+header h1 small{display:block;font-size:11px;font-weight:400;opacity:.8;margin-top:1px}
+header .theme-btn{width:40px;height:40px;border-radius:10px;border:none;
+background:rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer}
+main{padding:16px;max-width:900px;margin:0 auto}
+section{animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--card);
+display:flex;border-top:1px solid var(--border);
+padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 20px rgba(0,0,0,.15)}
+nav button{flex:1;padding:10px 4px 12px;border:none;background:none;font-size:11px;
+color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;
+gap:4px;position:relative;font-family:inherit}
+nav button .nav-icon{font-size:22px}
+nav button.active{color:var(--primary);font-weight:600}
+nav button.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:3px;
+background:var(--primary);border-radius:0 0 3px 3px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;
+box-shadow:0 4px 20px rgba(0,0,0,.2);border:1px solid var(--border)}
+.card h2{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h2 .badge{background:var(--primary);color:#fff;font-size:11px;padding:2px 8px;
+border-radius:20px;font-weight:600}
+label{display:block;font-size:12px;margin-bottom:6px;color:var(--muted);
+font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+select,input{width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:12px;
+font-size:15px;margin-bottom:12px;background:var(--card2);color:var(--text);
+font-family:inherit;transition:border-color .2s}
+select:focus,input:focus{outline:none;border-color:var(--primary)}
+input[readonly]{background:var(--bg);color:var(--muted);cursor:not-allowed}
+.btn{width:100%;padding:14px 16px;border:none;border-radius:12px;font-size:15px;
+font-weight:600;cursor:pointer;background:var(--primary);color:#fff;margin-bottom:10px;
+display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;
+transition:transform .1s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:var(--card2);color:var(--text);border:1.5px solid var(--border)}
+.btn.success{background:var(--success)}
+.btn.danger{background:var(--danger)}
+.btn.scan{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 4px 16px rgba(16,185,129,.4)}
+.btn:last-child{margin-bottom:0}
+.status{padding:14px;border-radius:12px;font-size:14px;text-align:center;margin:12px 0;
+font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.status.waiting{background:rgba(245,158,11,.15);color:var(--warning)}
+.status.success{background:rgba(16,185,129,.15);color:var(--success)}
+.status.error{background:rgba(239,68,68,.15);color:var(--danger)}
+.status .pulse{width:10px;height:10px;border-radius:50%;background:currentColor;
+animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+.nfc-scanner{position:relative;width:140px;height:140px;margin:16px auto;display:none}
+.nfc-scanner.active{display:block}
+.nfc-scanner .ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--success);
+animation:nfcPulse 2s ease-out infinite;opacity:0}
+.nfc-scanner .ring:nth-child(2){animation-delay:.5s}
+.nfc-scanner .ring:nth-child(3){animation-delay:1s}
+@keyframes nfcPulse{0%{transform:scale(.3);opacity:1}100%{transform:scale(1);opacity:0}}
+.nfc-scanner .center{position:absolute;inset:30%;border-radius:50%;
+background:linear-gradient(135deg,#10b981,#059669);display:grid;place-items:center;
+font-size:36px;box-shadow:0 0 30px rgba(16,185,129,.6)}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;
+margin-bottom:8px;background:var(--card2);border:1px solid var(--border)}
+.list-item:last-child{margin-bottom:0}
+.list-item.attended{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3)}
+.list-item .avatar{width:40px;height:40px;border-radius:50%;
+background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:grid;place-items:center;
+color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
+.list-item.attended .avatar{background:linear-gradient(135deg,#10b981,#059669)}
+.list-item .info{flex:1;min-width:0}
+.list-item .info .name{font-size:14px;font-weight:600}
+.list-item .info .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.list-item .tick{font-size:22px;color:var(--success)}
+.list-item .icon-btn{background:none;border:none;font-size:18px;cursor:pointer;padding:6px}
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+.empty .emoji{font-size:48px;margin-bottom:8px;opacity:.5}
+.input-row{display:flex;gap:8px;margin-top:10px}
+.input-row input{margin:0;flex:1}
+.input-row .btn{width:auto;margin:0;padding:13px 20px;white-space:nowrap}
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);
+backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--card);width:100%;max-width:500px;border-radius:24px 24px 0 0;
+padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;
+overflow-y:auto;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal .handle{width:40px;height:4px;border-radius:2px;background:var(--border);
+margin:0 auto 16px}
+.modal h3{font-size:18px;margin-bottom:6px}
+.modal .subtitle{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--border);text-align:center}
+th{background:var(--bg);color:var(--text);font-weight:600;position:sticky;top:0}
+td.name-col{text-align:left;font-weight:600;min-width:110px;padding-left:10px}
+td.name-col small{color:var(--muted);font-weight:400;font-size:10px;display:block}
+tr:last-child td{border-bottom:none}
+td .tick{color:var(--success);font-weight:bold;font-size:14px}
+td.total{font-weight:700;color:var(--primary);background:var(--bg)!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--bg);border-radius:14px;padding:14px 10px;text-align:center;
+border:1px solid var(--border)}
+.stat .num{font-size:24px;font-weight:700;color:var(--primary)}
+.stat .label{font-size:11px;color:var(--muted);margin-top:2px;
+text-transform:uppercase;letter-spacing:.5px}
+#camWrap{margin:12px 0}
+#cam{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:4/3;object-fit:cover}
+.ocr-status{font-size:12px;color:var(--muted);margin-top:8px;padding:10px;
+background:var(--bg);border-radius:8px;white-space:pre-wrap;max-height:120px;
+overflow-y:auto;font-family:ui-monospace,monospace}
+#toastWrap{position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;
+transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;
+align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:400px}
+.toast{background:var(--card);color:var(--text);padding:12px 18px;border-radius:12px;
+box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;font-weight:500;
+animation:toastIn .3s,toastOut .3s 2.7s forwards;border-left:4px solid var(--primary);
+pointer-events:auto;display:flex;align-items:center;gap:10px;width:100%}
+.toast.success{border-left-color:var(--success)}
+.toast.error{border-left-color:var(--danger)}
+.toast.warning{border-left-color:var(--warning)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-20px)}}
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{margin:0;padding-left:42px}
+.search-wrap::before{content:'🔍';position:absolute;left:14px;top:50%;
+transform:translateY(-50%);font-size:16px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -337,11 +152,10 @@ thead th:last-child { border-radius: 0 12px 0 0; }
 <header>
   <div class="logo">📡</div>
   <h1>NFC Yoklama<small>Öğrenci Devam Takibi</small></h1>
-  <button class="theme-btn" id="themeBtn" title="Tema">🌙</button>
+  <button class="theme-btn" id="themeBtn">🌙</button>
 </header>
 
 <main>
-  <!-- ================= YOKLAMA ================= -->
   <section id="tab-rollcall">
     <div class="card">
       <h2>📍 Yoklama Al</h2>
@@ -359,14 +173,12 @@ thead th:last-child { border-radius: 0 12px 0 0; }
         <span class="pulse"></span><span>Hazır</span>
       </div>
     </div>
-
     <div class="card">
       <h2>✅ Bu Oturumda Gelenler <span class="badge" id="rcCount">0</span></h2>
       <div id="rcList"><div class="empty"><div class="emoji">📭</div>Henüz kimse okutmadı</div></div>
     </div>
   </section>
 
-  <!-- ================= RAPOR ================= -->
   <section id="tab-report" class="hidden">
     <div class="card">
       <h2>📊 Rapor</h2>
@@ -385,7 +197,6 @@ thead th:last-child { border-radius: 0 12px 0 0; }
     </div>
   </section>
 
-  <!-- ================= AYARLAR ================= -->
   <section id="tab-settings" class="hidden">
     <div class="card">
       <h2>📚 Dersler</h2>
@@ -404,7 +215,7 @@ thead th:last-child { border-radius: 0 12px 0 0; }
     </div>
     <div class="card">
       <h2>ℹ️ Uygulama</h2>
-      <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">
         <strong style="color:var(--text)">NFC Yoklama v2.0</strong><br>
         Web NFC API ile çalışır. Android + Chrome (HTTPS) gerekir.<br>
         Tüm veriler cihazınızda (localStorage) saklanır.
@@ -421,7 +232,6 @@ thead th:last-child { border-radius: 0 12px 0 0; }
 
 <div id="toastWrap"></div>
 
-<!-- ================= MODAL: KİMLİK TANITMA ================= -->
 <div class="modal-bg hidden" id="modalId">
   <div class="modal">
     <div class="handle"></div>
@@ -447,56 +257,82 @@ thead th:last-child { border-radius: 0 12px 0 0; }
 </div>
 
 <script>
-/* ============ TOAST ============ */
-function toast(msg, type='info', icon='ℹ️') {
-  const el = document.createElement('div');
+/* ========== TOAST ========== */
+function toast(msg, type, icon){
+  type = type || 'info'; icon = icon || 'ℹ️';
+  var el = document.createElement('div');
   el.className = 'toast ' + type;
-  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  el.innerHTML = '<span>' + icon + '</span><span>' + msg + '</span>';
   document.getElementById('toastWrap').appendChild(el);
-  setTimeout(() => el.remove(), 3000);
+  setTimeout(function(){ el.remove(); }, 3000);
 }
 
-/* ============ DB ============ */
-const DB_KEY = 'nfc_yoklama_v2';
-let db;
+/* ========== DB ========== */
+var DB_KEY = 'nfc_yoklama_v2';
+var db;
 
-function loadDB() {
-  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch { db = null; }
-  if (!db || !db.lessons) {
-    db = {
-      lessons: Array.from({length:5}, (_,i) => ({
+function loadDB(){
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch(e){ db = null; }
+  if (!db || !db.lessons || !Array.isArray(db.lessons)) {
+    db = { lessons: [] };
+    for (var i = 0; i < 5; i++) {
+      db.lessons.push({
         id: 'L' + (i+1) + '_' + Date.now() + '_' + i,
         name: 'Ders ' + (i+1),
         students: []
-      }))
-    };
+      });
+    }
     saveDB();
   }
+  db.lessons.forEach(function(l){
+    if (!l.students) l.students = [];
+    l.students.forEach(function(s){
+      if (!s.weeks || !Array.isArray(s.weeks)) s.weeks = [];
+      while (s.weeks.length < 14) s.weeks.push(false);
+    });
+  });
 }
-function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-function getLesson(id) { return db.lessons.find(l => l.id === id); }
-function findStudentByUid(lesson, uid) { return lesson.students.find(s => s.uid === uid); }
-function ensure14Weeks(s) { if (!s.weeks) s.weeks = []; while (s.weeks.length < 14) s.weeks.push(false); }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function initials(n, s) { return ((n||'')[0]||'') + ((s||'')[0]||''); }
+function saveDB(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function getLesson(id){
+  for (var i=0;i<db.lessons.length;i++) if (db.lessons[i].id === id) return db.lessons[i];
+  return null;
+}
+function findStudentByUid(lesson, uid){
+  for (var i=0;i<lesson.students.length;i++)
+    if (lesson.students[i].uid === uid) return lesson.students[i];
+  return null;
+}
+function ensure14Weeks(s){
+  if (!s.weeks || !Array.isArray(s.weeks)) s.weeks = [];
+  while (s.weeks.length < 14) s.weeks.push(false);
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function initials(n, s){ return ((n||'').charAt(0) + (s||'').charAt(0)).toUpperCase(); }
 
-/* ============ TEMA ============ */
-const themeBtn = document.getElementById('themeBtn');
-function applyTheme(t) {
+/* ========== TEMA ========== */
+var themeBtn = document.getElementById('themeBtn');
+function applyTheme(t){
   document.documentElement.dataset.theme = t;
   themeBtn.textContent = t === 'light' ? '☀️' : '🌙';
   localStorage.setItem('nfc_theme', t);
-  document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f1f5f9' : '#0f172a';
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t === 'light' ? '#f1f5f9' : '#0f172a';
 }
 applyTheme(localStorage.getItem('nfc_theme') || 'dark');
-themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+themeBtn.onclick = function(){
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+};
 
-/* ============ NAV ============ */
-document.querySelectorAll('nav button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+/* ========== NAV ========== */
+document.querySelectorAll('nav button').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('active'); });
     b.classList.add('active');
-    document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+    document.querySelectorAll('main section').forEach(function(s){ s.classList.add('hidden'); });
     document.getElementById('tab-' + b.dataset.tab).classList.remove('hidden');
     if (b.dataset.tab === 'report') renderReport();
     if (b.dataset.tab === 'settings') renderSettings();
@@ -504,56 +340,65 @@ document.querySelectorAll('nav button').forEach(b => {
   };
 });
 
-/* ============ YOKLAMA ============ */
-const rcLesson = document.getElementById('rcLesson');
-const rcWeek = document.getElementById('rcWeek');
-const rcStatus = document.getElementById('rcStatus');
-const rcList = document.getElementById('rcList');
-const rcCount = document.getElementById('rcCount');
-const nfcScanner = document.getElementById('nfcScanner');
-const btnStart = document.getElementById('btnStart');
-const btnStop = document.getElementById('btnStop');
+/* ========== YOKLAMA ========== */
+var rcLesson = document.getElementById('rcLesson');
+var rcWeek = document.getElementById('rcWeek');
+var rcStatus = document.getElementById('rcStatus');
+var rcList = document.getElementById('rcList');
+var rcCount = document.getElementById('rcCount');
+var nfcScanner = document.getElementById('nfcScanner');
+var btnStart = document.getElementById('btnStart');
+var btnStop = document.getElementById('btnStop');
 
-let sessionStudents = [];
+var sessionStudents = [];
 
-function renderRollcallSelectors() {
-  const curL = rcLesson.value;
-  rcLesson.innerHTML = db.lessons.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+function renderRollcallSelectors(){
+  var curL = rcLesson.value;
+  var opts = '';
+  db.lessons.forEach(function(l){
+    opts += '<option value="' + esc(l.id) + '">' + esc(l.name) + '</option>';
+  });
+  rcLesson.innerHTML = opts;
   if (curL && getLesson(curL)) rcLesson.value = curL;
-  if (!rcWeek.innerHTML) {
-    rcWeek.innerHTML = Array.from({length:14}, (_,i) => `<option value="${i}">${i+1}. Hafta</option>`).join('');
+  if (rcWeek.options.length === 0) {
+    var w = '';
+    for (var i=0;i<14;i++) w += '<option value="' + i + '">' + (i+1) + '. Hafta</option>';
+    rcWeek.innerHTML = w;
   }
   renderSessionList();
 }
 
-function renderSessionList() {
+function renderSessionList(){
   rcCount.textContent = sessionStudents.length;
   if (sessionStudents.length === 0) {
     rcList.innerHTML = '<div class="empty"><div class="emoji">📭</div>Henüz kimse okutmadı</div>';
     return;
   }
-  rcList.innerHTML = sessionStudents.map(s => `
-    <div class="list-item attended">
-      <div class="avatar">${esc(initials(s.name, s.surname).toUpperCase())}</div>
-      <div class="info">
-        <div class="name">${esc(s.name)} ${esc(s.surname)}</div>
-        <div class="sub">No: ${esc(s.schoolNo)}</div>
-      </div>
-      <span class="tick">✔</span>
-    </div>
-  `).join('');
+  var html = '';
+  sessionStudents.forEach(function(s){
+    html += '<div class="list-item attended">'
+      + '<div class="avatar">' + esc(initials(s.name, s.surname)) + '</div>'
+      + '<div class="info">'
+      +   '<div class="name">' + esc(s.name) + ' ' + esc(s.surname) + '</div>'
+      +   '<div class="sub">No: ' + esc(s.schoolNo) + '</div>'
+      + '</div>'
+      + '<span class="tick">✔</span>'
+      + '</div>';
+  });
+  rcList.innerHTML = html;
 }
 
-function setStatus(msg, type='waiting') {
+function setStatus(msg, type){
+  type = type || 'waiting';
   rcStatus.className = 'status ' + type;
-  rcStatus.innerHTML = `<span class="pulse"></span><span>${msg}</span>`;
+  rcStatus.innerHTML = '<span class="pulse"></span><span>' + msg + '</span>';
 }
 
-/* ============ NFC ============ */
-let ndefController = null;
-let scanning = false;
+/* ========== NFC ========== */
+var ndefController = null;
+var scanning = false;
 
-async function startNFC() {
+async function startNFC(){
   if (!('NDEFReader' in window)) {
     setStatus('Web NFC desteklenmiyor (Android Chrome gerekir)', 'error');
     toast('Bu cihaz Web NFC desteklemiyor', 'error', '❌');
@@ -561,7 +406,7 @@ async function startNFC() {
   }
   try {
     ndefController = new AbortController();
-    const reader = new NDEFReader();
+    var reader = new NDEFReader();
     await reader.scan({ signal: ndefController.signal });
     scanning = true;
     nfcScanner.classList.add('active');
@@ -569,8 +414,11 @@ async function startNFC() {
     btnStop.classList.remove('hidden');
     setStatus('Kartınızı okutun...', 'waiting');
     toast('NFC taraması başladı', 'success', '📡');
-    reader.onreading = (e) => onNFCCard(e.serialNumber);
-    reader.onreadingerror = () => { setStatus('Kart okunamadı', 'error'); toast('Kart okunamadı', 'error', '⚠️'); };
+    reader.onreading = function(e){ onNFCCard(e.serialNumber); };
+    reader.onreadingerror = function(){
+      setStatus('Kart okunamadı', 'error');
+      toast('Kart okunamadı', 'error', '⚠️');
+    };
   } catch (err) {
     setStatus('NFC başlatılamadı', 'error');
     toast('Hata: ' + err.message, 'error', '❌');
@@ -578,7 +426,7 @@ async function startNFC() {
   }
 }
 
-function stopNFC() {
+function stopNFC(){
   if (ndefController) { ndefController.abort(); ndefController = null; }
   scanning = false;
   nfcScanner.classList.remove('active');
@@ -587,39 +435,42 @@ function stopNFC() {
   setStatus('Durduruldu', 'waiting');
 }
 
-btnStart.onclick = () => { sessionStudents = []; renderSessionList(); startNFC(); };
+btnStart.onclick = function(){ sessionStudents = []; renderSessionList(); startNFC(); };
 btnStop.onclick = stopNFC;
 
-function onNFCCard(uid) {
-  const lesson = getLesson(rcLesson.value);
-  const week = parseInt(rcWeek.value, 10);
+function onNFCCard(uid){
+  var lesson = getLesson(rcLesson.value);
+  var week = parseInt(rcWeek.value, 10);
   if (!lesson) return;
 
-  let student = findStudentByUid(lesson, uid);
+  var student = findStudentByUid(lesson, uid);
   if (student) {
     ensure14Weeks(student);
-    const already = student.weeks[week];
+    var already = student.weeks[week];
     student.weeks[week] = true;
     saveDB();
-    if (!sessionStudents.find(s => s.uid === uid)) sessionStudents.push(student);
+    var exists = false;
+    for (var i=0;i<sessionStudents.length;i++)
+      if (sessionStudents[i].uid === uid) exists = true;
+    if (!exists) sessionStudents.push(student);
     renderSessionList();
-    setStatus(`${student.name} ${student.surname} — Geldi`, 'success');
-    toast(already ? `${student.name} zaten işaretliydi` : `${student.name} ${student.surname} geldi`, 'success', '✅');
+    setStatus(student.name + ' ' + student.surname + ' — Geldi', 'success');
+    toast(already ? (student.name + ' zaten işaretliydi') : (student.name + ' ' + student.surname + ' geldi'), 'success', '✅');
   } else {
     openIdModal(uid, lesson, week);
   }
 }
 
-/* ============ MODAL ============ */
-const modalId = document.getElementById('modalId');
-const midUid = document.getElementById('midUid');
-const midNo = document.getElementById('midNo');
-const midName = document.getElementById('midName');
-const midSurname = document.getElementById('midSurname');
-let pendingCard = null;
+/* ========== MODAL ========== */
+var modalId = document.getElementById('modalId');
+var midUid = document.getElementById('midUid');
+var midNo = document.getElementById('midNo');
+var midName = document.getElementById('midName');
+var midSurname = document.getElementById('midSurname');
+var pendingCard = null;
 
-function openIdModal(uid, lesson, week) {
-  pendingCard = { uid, lesson, week };
+function openIdModal(uid, lesson, week){
+  pendingCard = { uid: uid, lessonId: lesson.id, week: week };
   midUid.value = uid;
   midNo.value = ''; midName.value = ''; midSurname.value = '';
   stopOcr();
@@ -628,28 +479,32 @@ function openIdModal(uid, lesson, week) {
   toast('Yeni kart algılandı', 'warning', '🆕');
 }
 
-document.getElementById('btnCancelId').onclick = () => {
+document.getElementById('btnCancelId').onclick = function(){
   modalId.classList.add('hidden');
   pendingCard = null;
   stopOcr();
   if (scanning) setStatus('Kartınızı okutun...', 'waiting');
 };
 
-document.getElementById('btnSaveId').onclick = () => {
+document.getElementById('btnSaveId').onclick = function(){
   if (!pendingCard) return;
-  const schoolNo = midNo.value.trim();
-  const name = midName.value.trim();
-  const surname = midSurname.value.trim();
+  var schoolNo = midNo.value.trim();
+  var name = midName.value.trim();
+  var surname = midSurname.value.trim();
   if (!schoolNo || !name || !surname) {
     toast('Tüm alanları doldurun', 'error', '⚠️');
     return;
   }
-  const lesson = getLesson(pendingCard.lesson.id);
-  const student = {
+  var lesson = getLesson(pendingCard.lessonId);
+  if (!lesson) { toast('Ders bulunamadı', 'error', '❌'); return; }
+  var student = {
     uid: pendingCard.uid,
-    schoolNo, name, surname,
-    weeks: new Array(14).fill(false)
+    schoolNo: schoolNo,
+    name: name,
+    surname: surname,
+    weeks: []
   };
+  for (var i=0;i<14;i++) student.weeks.push(false);
   student.weeks[pendingCard.week] = true;
   lesson.students.push(student);
   saveDB();
@@ -658,4 +513,301 @@ document.getElementById('btnSaveId').onclick = () => {
   modalId.classList.add('hidden');
   pendingCard = null;
   stopOcr();
-  setStatus(`${name} ${surname} kay
+  setStatus(name + ' ' + surname + ' kaydedildi', 'success');
+  toast(name + ' ' + surname + ' eklendi', 'success', '✅');
+};
+
+/* ========== OCR ========== */
+var videoStream = null;
+
+async function startOcr(){
+  try {
+    var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    videoStream = stream;
+    document.getElementById('cam').srcObject = stream;
+    document.getElementById('camWrap').classList.remove('hidden');
+    document.getElementById('ocrStatus').textContent = 'Kamera açıldı. Kartı hizalayın, ardından tekrar "Tara" butonuna basın.';
+  } catch(e) {
+    toast('Kamera açılamadı: ' + e.message, 'error', '📷');
+  }
+}
+function stopOcr(){
+  if (videoStream) {
+    videoStream.getTracks().forEach(function(t){ t.stop(); });
+    videoStream = null;
+  }
+  document.getElementById('camWrap').classList.add('hidden');
+}
+
+document.getElementById('btnOcr').onclick = async function(){
+  if (!videoStream) {
+    await startOcr();
+    this.textContent = '📷 Tara (Kamera hazır)';
+  } else {
+    await runOcr();
+    this.textContent = '📷 Kimlik Kartını Tara (OCR)';
+  }
+};
+document.getElementById('btnOcrStop').onclick = function(){
+  stopOcr();
+  document.getElementById('btnOcr').textContent = '📷 Kimlik Kartını Tara (OCR)';
+};
+
+async function runOcr(){
+  var video = document.getElementById('cam');
+  var statusEl = document.getElementById('ocrStatus');
+  statusEl.textContent = 'Metin okunuyor, lütfen bekleyin...';
+  try {
+    var canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    var dataUrl = canvas.toDataURL('image/png');
+
+    var worker = await Tesseract.createWorker('tur');
+    var result = await worker.recognize(dataUrl);
+    await worker.terminate();
+    var text = result.data.text;
+
+    statusEl.textContent = 'Okunan metin:\n' + text.slice(0, 300);
+    parseOcrText(text);
+    stopOcr();
+  } catch(e) {
+    statusEl.textContent = 'OCR hatası: ' + e.message;
+    toast('OCR hatası', 'error', '⚠️');
+  }
+}
+
+function parseOcrText(text){
+  var lines = text.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+  var schoolNo = '';
+  for (var i=0;i<lines.length;i++) {
+    var m = lines[i].match(/\b\d{3,8}\b/);
+    if (m) { schoolNo = m[0]; break; }
+  }
+  var fullName = '';
+  for (var j=0;j<lines.length;j++) {
+    var l = lines[j];
+    if (/\d/.test(l)) continue;
+    if (l.length < 4) continue;
+    var words = l.split(/\s+/);
+    if (words.length >= 2 && words.every(function(w){ return w.length >= 2; })) {
+      fullName = l;
+      break;
+    }
+  }
+  if (schoolNo) midNo.value = schoolNo;
+  if (fullName) {
+    var parts = fullName.split(/\s+/);
+    midName.value = parts[0];
+    midSurname.value = parts.slice(1).join(' ');
+  }
+  document.getElementById('ocrStatus').textContent += '\n\n➡ Form alanları dolduruldu (kontrol edin).';
+}
+
+/* ========== AYARLAR ========== */
+function renderSettings(){
+  var el = document.getElementById('lessonList');
+  if (db.lessons.length === 0) {
+    el.innerHTML = '<div class="empty">Ders yok. Aşağıdan ekleyin.</div>';
+    return;
+  }
+  var html = '';
+  db.lessons.forEach(function(l){
+    html += '<div class="list-item">'
+      + '<input data-id="' + esc(l.id) + '" value="' + esc(l.name) + '" style="margin:0;padding:8px;">'
+      + '<button class="icon-btn" data-del="' + esc(l.id) + '" title="Sil">🗑️</button>'
+      + '</div>';
+  });
+  el.innerHTML = html;
+
+  el.querySelectorAll('input[data-id]').forEach(function(inp){
+    inp.onchange = function(){
+      var l = getLesson(inp.dataset.id);
+      if (l) { l.name = inp.value.trim() || 'Ders'; saveDB(); renderRollcallSelectors(); }
+    };
+  });
+  el.querySelectorAll('button[data-del]').forEach(function(btn){
+    btn.onclick = function(){
+      if (!confirm('Bu ders ve tüm öğrencileri silinsin mi?')) return;
+      db.lessons = db.lessons.filter(function(l){ return l.id !== btn.dataset.del; });
+      saveDB();
+      renderSettings();
+      renderRollcallSelectors();
+      toast('Ders silindi', 'warning', '🗑️');
+    };
+  });
+}
+
+document.getElementById('btnAddLesson').onclick = function(){
+  var val = document.getElementById('newLesson').value.trim();
+  if (!val) { toast('Ders adı girin', 'error', '⚠️'); return; }
+  db.lessons.push({ id: 'L' + Date.now(), name: val, students: [] });
+  document.getElementById('newLesson').value = '';
+  saveDB();
+  renderSettings();
+  renderRollcallSelectors();
+  toast('Ders eklendi', 'success', '✅');
+};
+
+document.getElementById('btnExport').onclick = function(){
+  var blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'nfc-yoklama-yedek.json';
+  a.click();
+  toast('Yedek indirildi', 'success', '📤');
+};
+
+document.getElementById('btnImport').onclick = function(){
+  document.getElementById('importFile').click();
+};
+document.getElementById('importFile').onchange = function(e){
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    try {
+      var data = JSON.parse(ev.target.result);
+      if (!data.lessons || !Array.isArray(data.lessons)) throw new Error('Geçersiz format');
+      if (!confirm('Mevcut verilerin üzerine yazılacak. Emin misiniz?')) return;
+      db = data;
+      db.lessons.forEach(function(l){
+        if (!l.students) l.students = [];
+        l.students.forEach(function(s){
+          if (!s.weeks || !Array.isArray(s.weeks)) s.weeks = [];
+          while (s.weeks.length < 14) s.weeks.push(false);
+        });
+      });
+      saveDB();
+      renderSettings();
+      renderRollcallSelectors();
+      renderReport();
+      toast('Yedek yüklendi', 'success', '📥');
+    } catch(err) {
+      toast('Hatalı dosya: ' + err.message, 'error', '❌');
+    }
+  };
+  reader.readAsText(file);
+};
+
+document.getElementById('btnReset').onclick = function(){
+  if (!confirm('TÜM veriler silinecek. Emin misiniz?')) return;
+  localStorage.removeItem(DB_KEY);
+  loadDB();
+  renderSettings();
+  renderRollcallSelectors();
+  renderReport();
+  toast('Veriler sıfırlandı', 'warning', '🗑️');
+};
+
+/* ========== RAPOR ========== */
+var rpLesson = document.getElementById('rpLesson');
+var rpTable = document.getElementById('rpTable');
+var rpSearch = document.getElementById('rpSearch');
+
+rpLesson.onchange = renderReport;
+rpSearch.oninput = renderReport;
+
+document.getElementById('btnCsv').onclick = function(){
+  var lesson = getLesson(rpLesson.value);
+  if (!lesson || lesson.students.length === 0) {
+    toast('Dışa aktarılacak veri yok', 'error', '⚠️');
+    return;
+  }
+  var rows = ['Okul No;Ad;Soyad;' + Array.from({length:14}, function(_,i){ return (i+1)+'.Hafta'; }).join(';') + ';Toplam'];
+  lesson.students.forEach(function(s){
+    ensure14Weeks(s);
+    var cells = [s.schoolNo, s.name, s.surname];
+    for (var i=0;i<14;i++) cells.push(s.weeks[i] ? '1' : '0');
+    cells.push(s.weeks.filter(Boolean).length);
+    rows.push(cells.join(';'));
+  });
+  var csv = '\uFEFF' + rows.join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (lesson.name || 'rapor') + '-yoklama.csv';
+  a.click();
+  toast('CSV indirildi', 'success', '📥');
+};
+
+function renderReport(){
+  var curL = rpLesson.value;
+  var opts = '';
+  db.lessons.forEach(function(l){
+    opts += '<option value="' + esc(l.id) + '">' + esc(l.name) + '</option>';
+  });
+  rpLesson.innerHTML = opts;
+  if (curL && getLesson(curL)) rpLesson.value = curL;
+
+  var lesson = getLesson(rpLesson.value);
+  if (!lesson) {
+    rpTable.innerHTML = '<div class="empty"><div class="emoji">📋</div>Ders seçin</div>';
+    document.getElementById('stStudents').textContent = '0';
+    document.getElementById('stAvg').textContent = '0';
+    document.getElementById('stWeek').textContent = '-';
+    return;
+  }
+
+  var q = (rpSearch.value || '').toLowerCase().trim();
+  var filtered = lesson.students.filter(function(s){
+    if (!q) return true;
+    return (s.name + ' ' + s.surname + ' ' + s.schoolNo).toLowerCase().indexOf(q) > -1;
+  });
+
+  // İstatistik
+  var totalMarks = 0;
+  var activeWeeks = {};
+  lesson.students.forEach(function(s){
+    ensure14Weeks(s);
+    s.weeks.forEach(function(v, i){
+      if (v) { totalMarks++; activeWeeks[i] = true; }
+    });
+  });
+  var avg = lesson.students.length ? Math.round(totalMarks / lesson.students.length * 10) / 10 : 0;
+  document.getElementById('stStudents').textContent = lesson.students.length;
+  document.getElementById('stAvg').textContent = avg;
+  document.getElementById('stWeek').textContent = Object.keys(activeWeeks).length;
+
+  if (lesson.students.length === 0) {
+    rpTable.innerHTML = '<div class="empty"><div class="emoji">👥</div>Bu derste kayıtlı öğrenci yok</div>';
+    return;
+  }
+  if (filtered.length === 0) {
+    rpTable.innerHTML = '<div class="empty"><div class="emoji">🔍</div>Arama sonucu bulunamadı</div>';
+    return;
+  }
+
+  var html = '<table><thead><tr><th>Öğrenci</th>';
+  for (var w = 1; w <= 14; w++) html += '<th>' + w + '</th>';
+  html += '<th>Σ</th></tr></thead><tbody>';
+
+  filtered.forEach(function(s){
+    ensure14Weeks(s);
+    var total = s.weeks.filter(Boolean).length;
+    html += '<tr><td class="name-col">' + esc(s.name) + ' ' + esc(s.surname)
+      + '<small>#' + esc(s.schoolNo) + '</small></td>';
+    for (var i = 0; i < 14; i++) {
+      html += '<td>' + (s.weeks[i] ? '<span class="tick">✔</span>' : '') + '</td>';
+    }
+    html += '<td class="total">' + total + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  rpTable.innerHTML = html;
+}
+
+/* ========== BAŞLAT ========== */
+loadDB();
+renderRollcallSelectors();
+renderSettings();
+renderReport();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
